@@ -1,5 +1,5 @@
 name = "gleam_zlists"
-version = "2.0.0-RC1"
+version = "2.0.0"
 licences = ["Apache-2.0"]
 description = "A library for working with lazy lists in Gleam"
 
