@@ -1,7 +1,7 @@
 import gleam/int
-import gleam/iterator.{Done, Next}
 import gleam/result
 import gleam/string
+import gleam/yielder.{Done, Next}
 import gleam_zlists as zlist
 import gleeunit/should
 
@@ -652,91 +652,91 @@ pub fn min_test() {
   |> should.equal(Error(Nil))
 }
 
-pub fn to_iterator_test() {
+pub fn to_yielder_test() {
   zlist.indices()
-  |> zlist.to_iterator
-  |> iterator.take(5)
-  |> iterator.to_list
+  |> zlist.to_yielder
+  |> yielder.take(5)
+  |> yielder.to_list
   |> should.equal([0, 1, 2, 3, 4])
 
   zlist.new()
-  |> zlist.to_iterator
-  |> iterator.to_list
+  |> zlist.to_yielder
+  |> yielder.to_list
   |> should.equal([])
 }
 
-pub fn of_iterator_test() {
+pub fn of_yielder_test() {
   [1, 2]
-  |> iterator.from_list
-  |> iterator.cycle
-  |> zlist.of_iterator
+  |> yielder.from_list
+  |> yielder.cycle
+  |> zlist.of_yielder
   |> zlist.take(5)
   |> zlist.to_list
   |> should.equal([1, 2, 1, 2, 1])
 
   []
-  |> iterator.from_list
-  |> zlist.of_iterator
+  |> yielder.from_list
+  |> zlist.of_yielder
   |> zlist.to_list
   |> should.equal([])
 
   [1]
-  |> iterator.from_list
-  |> zlist.of_iterator
+  |> yielder.from_list
+  |> zlist.of_yielder
   |> zlist.to_list
   |> should.equal([1])
 
   [1, 2]
-  |> iterator.from_list
-  |> zlist.of_iterator
+  |> yielder.from_list
+  |> zlist.of_yielder
   |> zlist.to_list
   |> should.equal([1, 2])
 
   [1, 2, 3]
-  |> iterator.from_list
-  |> zlist.of_iterator
+  |> yielder.from_list
+  |> zlist.of_yielder
   |> zlist.to_list
   |> should.equal([1, 2, 3])
 
-  iterator.unfold(100, fn(n) {
+  yielder.unfold(100, fn(n) {
     case n {
       0 -> Done
       n -> Next(element: n, accumulator: n - 1)
     }
   })
-  |> zlist.of_iterator
+  |> zlist.of_yielder
   |> zlist.take(3)
   |> zlist.to_list
   |> should.equal([100, 99, 98])
 
-  let all_integers_it = iterator.unfold(0, fn(n) { Next(n, n + 1) })
+  let all_integers_it = yielder.unfold(0, fn(n) { Next(n, n + 1) })
 
   all_integers_it
-  |> zlist.of_iterator
+  |> zlist.of_yielder
   |> zlist.take(3)
   |> zlist.to_list
   |> should.equal([0, 1, 2])
 
   all_integers_it
-  |> zlist.of_iterator
+  |> zlist.of_yielder
   |> zlist.take(3)
   |> zlist.to_list
   |> should.equal([0, 1, 2])
 
   all_integers_it
-  |> zlist.of_iterator
+  |> zlist.of_yielder
   |> zlist.take(2)
   |> zlist.to_list
   |> should.equal([0, 1])
 
   all_integers_it
-  |> zlist.of_iterator
+  |> zlist.of_yielder
   |> zlist.take(1)
   |> zlist.to_list
   |> should.equal([0])
 
   all_integers_it
-  |> zlist.of_iterator
+  |> zlist.of_yielder
   |> zlist.take(0)
   |> zlist.to_list
   |> should.equal([])

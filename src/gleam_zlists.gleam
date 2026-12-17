@@ -3,8 +3,8 @@
 //// For more information see [this website](https://github.com/mrdimosthenis/gleam_zlists).
 
 import gleam/bool
-import gleam/iterator.{type Iterator, Done, Next}
 import gleam/result
+import gleam/yielder.{type Yielder, Done, Next}
 import gleam_zlists/interface as api
 
 /// A type for representing lazy lists.
@@ -138,7 +138,11 @@ pub fn each(zlist: ZList(t), fun: fn(t) -> any) -> Nil {
 /// 6
 /// ```
 ///
-pub fn reduce(zlist: ZList(t), acc: accum, fun: fn(t, accum) -> accum) -> accum {
+pub fn reduce(
+  zlist: ZList(t),
+  acc: accum,
+  fun: fn(t, accum) -> accum,
+) -> accum {
   api.foldl(fun, acc, zlist)
 }
 
@@ -271,7 +275,10 @@ pub fn split(zlist: ZList(t), n: Int) -> #(List(t), ZList(t)) {
 /// #([1, 2], [3, 4])
 /// ```
 ///
-pub fn split_while(zlist: ZList(t), fun: fn(t) -> Bool) -> #(List(t), ZList(t)) {
+pub fn split_while(
+  zlist: ZList(t),
+  fun: fn(t) -> Bool,
+) -> #(List(t), ZList(t)) {
   api.splitwith(fun, zlist)
 }
 
@@ -802,25 +809,31 @@ pub fn min(zlist: ZList(Float)) -> Result(Float, Nil) {
   })
 }
 
-/// Converts the `zlist` into an `Iterator`.
+/// Converts the `zlist` into a `Yielder`.
 ///
 ///  ## Examples
 ///
 /// ```
 /// indices()
-/// |> to_iterator
-/// |> iterator.take(5)
+/// |> to_yielder
+/// |> yielder.take(5)
+/// |> yielder.to_list
 /// [0, 1, 2, 3, 4]
 /// ```
 ///
-pub fn to_iterator(zlist: ZList(t)) -> Iterator(t) {
+pub fn to_yielder(zlist: ZList(t)) -> Yielder(t) {
   let yield = fn(acc) {
     case uncons(acc) {
       Error(Nil) -> Done
       Ok(#(hd, tl)) -> Next(hd, tl)
     }
   }
-  iterator.unfold(zlist, yield)
+  yielder.unfold(zlist, yield)
+}
+
+@deprecated("Use `to_yielder` instead.")
+pub fn to_iterator(zlist: ZList(t)) -> Yielder(t) {
+  to_yielder(zlist)
 }
 
 fn recurrent(
@@ -836,37 +849,41 @@ fn recurrent(
   })
 }
 
-/// Converts the `iter` into a `ZList`.
+/// Converts the `ys` into a `ZList`.
 ///
 ///  ## Examples
 ///
 /// ```
-/// [1, 2]
-/// |> iterator.from_list
-/// |> iterator.cycle
-/// |> of_iterator
+/// yielder.from_list([1, 2])
+/// |> yielder.cycle
+/// |> of_yielder
 /// |> take(5)
 /// |> to_list
 /// [1, 2, 1, 2, 1]
 /// ```
 ///
 /// ```
-/// iterator.unfold(0, fn(n) { Next(n, n + 1) })
-/// |> of_iterator
+/// yielder.unfold(0, fn(n) { Next(n, n + 1) })
+/// |> of_yielder
 /// |> take(3)
 /// |> to_list
 /// [0, 1, 2]
 /// ```
 ///
-pub fn of_iterator(iter: Iterator(t)) -> ZList(t) {
+pub fn of_yielder(ys: Yielder(t)) -> ZList(t) {
   let rec_fun = fn(_, t1) {
-    case iterator.step(t1) {
+    case yielder.step(t1) {
       Next(e, es) -> Ok(#(e, es))
       Done -> Error(Nil)
     }
   }
-  case iterator.step(iter) {
+  case yielder.step(ys) {
     Done -> new()
     Next(e, es) -> recurrent(e, es, rec_fun)
   }
+}
+
+@deprecated("Use `of_yielder` instead.")
+pub fn of_iterator(ys: Yielder(t)) -> ZList(t) {
+  of_yielder(ys)
 }

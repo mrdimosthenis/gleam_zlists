@@ -14,8 +14,9 @@ user = "mrdimosthenis"
 repo = "gleam_zlists"
 
 [dependencies]
-gleam_stdlib = "~> 0.40.0"
+gleam_stdlib = ">= 1.0.0 and < 2.0.0"
+gleam_yielder = ">= 1.0.0 and < 2.0.0"
 zlists = "~> 0.0.4"
 
-[dev-dependencies]
-gleeunit = "~> 1.2.0"
+[dev_dependencies]
+gleeunit = ">= 1.0.0 and < 2.0.0"
