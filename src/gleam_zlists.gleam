@@ -45,6 +45,26 @@ pub fn to_list(zlist: ZList(t)) -> List(t) {
   api.expand(zlist)
 }
 
+/// Forces a finite `zlist` and returns a new `ZList` containing its already-computed values.
+/// This is useful when the same `zlist` is traversed multiple times and its elements are
+/// expensive to compute. Do not use this function on an infinite `zlist`.
+///
+///  ## Examples
+///
+/// ```
+/// [1, 2, 3]
+/// |> of_list
+/// |> realize
+/// |> to_list
+/// [1, 2, 3]
+/// ```
+///
+pub fn realize(zlist: ZList(t)) -> ZList(t) {
+  zlist
+  |> to_list
+  |> of_list
+}
+
 /// Returns a lazy range from `first` to `last` (included).
 /// The difference between one term and the next equals to `step`.
 /// The `step` should be **positive**.

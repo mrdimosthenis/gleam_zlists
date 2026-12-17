@@ -753,6 +753,19 @@ pub fn min_test() {
   |> should.equal(Error(Nil))
 }
 
+pub fn realize_test() {
+  [1, 2, 3]
+  |> zlist.of_list
+  |> zlist.realize
+  |> zlist.to_list
+  |> should.equal([1, 2, 3])
+
+  zlist.new()
+  |> zlist.realize
+  |> zlist.to_list
+  |> should.equal([])
+}
+
 pub fn to_yielder_test() {
   zlist.indices()
   |> zlist.to_yielder
