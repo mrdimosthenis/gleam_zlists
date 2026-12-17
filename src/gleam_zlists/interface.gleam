@@ -44,7 +44,8 @@ pub fn dropwhile(pred: fn(t) -> Bool, zl: ZList(t)) -> ZList(t) {
 }
 
 pub fn drop(n: Int, zl: ZList(t)) -> ZList(t) {
-  interop.drop(n, zl)
+  let #(_, rest) = scroll(n, zl)
+  rest
 }
 
 pub fn takewhile(pred: fn(t) -> Bool, zl: ZList(t)) -> ZList(t) {
@@ -52,7 +53,10 @@ pub fn takewhile(pred: fn(t) -> Bool, zl: ZList(t)) -> ZList(t) {
 }
 
 pub fn take(n: Int, zl: ZList(t)) -> ZList(t) {
-  interop.take(n, zl)
+  case n <= 0 {
+    True -> interop.take(0, zl)
+    False -> interop.take(n, zl)
+  }
 }
 
 pub fn filter(pred: fn(t) -> Bool, zl: ZList(t)) -> ZList(t) {
@@ -68,7 +72,10 @@ pub fn append(zlsts: ZList(ZList(t))) -> ZList(t) {
 }
 
 pub fn scroll(n: Int, zl: ZList(t)) -> #(List(t), ZList(t)) {
-  interop.scroll(n, zl)
+  case n <= 0 {
+    True -> #([], zl)
+    False -> interop.scroll(n, zl)
+  }
 }
 
 pub fn merge(zl_1: ZList(t), zl_2: ZList(t)) -> ZList(t) {

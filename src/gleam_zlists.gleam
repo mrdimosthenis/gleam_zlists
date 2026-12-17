@@ -513,17 +513,9 @@ pub fn uncons(zlist: ZList(t)) -> Result(#(t, ZList(t)), Nil) {
 /// ```
 ///
 pub fn all(zlist: ZList(t), fun: fn(t) -> Bool) -> Bool {
-  case uncons(zlist) {
-    Error(Nil) -> True
-    Ok(#(hd, tl)) -> {
-      let head_bool = fun(hd)
-      let #(_, diff_bool_zls) = split_while(tl, fn(x) { fun(x) == head_bool })
-      case is_empty(diff_bool_zls) {
-        True -> head_bool
-        False -> bool.negate(head_bool)
-      }
-    }
-  }
+  zlist
+  |> any(fn(x) { fun(x) |> bool.negate })
+  |> bool.negate
 }
 
 /// Iterates over the `zlist` and invokes `fun` on each element.
@@ -585,9 +577,13 @@ pub fn any(zlist: ZList(t), fun: fn(t) -> Bool) -> Bool {
 /// ```
 ///
 pub fn fetch(zlist: ZList(t), index: Int) -> Result(t, Nil) {
-  zlist
-  |> drop(index)
-  |> head
+  case index < 0 {
+    True -> Error(Nil)
+    False ->
+      zlist
+      |> drop(index)
+      |> head
+  }
 }
 
 /// Returns `Ok(element)` for the first element that `fun` returns `True`.

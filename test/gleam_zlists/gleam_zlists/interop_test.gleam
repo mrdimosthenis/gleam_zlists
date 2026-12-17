@@ -1,6 +1,17 @@
 import gleam_zlists/interop
 import gleeunit/should
 
+pub fn foreach_empty_test() {
+  interop.foreach(fn(_) { Nil }, interop.new_1([], fn() { [] }))
+  |> should.equal(Nil)
+}
+
+pub fn print_empty_test() {
+  interop.new_1([], fn() { [] })
+  |> interop.print
+  |> should.equal(Nil)
+}
+
 pub fn recurrent_3_test() {
   interop.recurrent_3(1, 0, fn(a, b) { #(a + b, a) })
   |> interop.take(10, _)

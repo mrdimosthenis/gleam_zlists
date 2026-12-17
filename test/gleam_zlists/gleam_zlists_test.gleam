@@ -9,6 +9,18 @@ pub fn append_test() {
   zlist.append(zlist.range(1, 3, 1), zlist.range(4, 6, 1))
   |> zlist.to_list
   |> should.equal([1, 2, 3, 4, 5, 6])
+
+  zlist.append(zlist.new(), zlist.range(1, 3, 1))
+  |> zlist.to_list
+  |> should.equal([1, 2, 3])
+
+  zlist.append(zlist.range(1, 3, 1), zlist.new())
+  |> zlist.to_list
+  |> should.equal([1, 2, 3])
+
+  zlist.append(zlist.new(), zlist.new())
+  |> zlist.to_list
+  |> should.equal([])
 }
 
 pub fn range_test() {
@@ -39,6 +51,11 @@ pub fn take_test() {
   |> zlist.to_list
   |> should.equal([])
 
+  zlist.indices()
+  |> zlist.take(-1)
+  |> zlist.to_list
+  |> should.equal([])
+
   []
   |> zlist.of_list
   |> zlist.take(3)
@@ -52,6 +69,17 @@ pub fn flat_map_test() {
   |> zlist.flat_map(fn(x) { zlist.of_list([x, 2 * x]) })
   |> zlist.to_list
   |> should.equal([1, 2, 2, 4, 3, 6])
+
+  zlist.new()
+  |> zlist.flat_map(fn(x) { zlist.singleton(x) })
+  |> zlist.to_list
+  |> should.equal([])
+
+  [1, 2]
+  |> zlist.of_list
+  |> zlist.flat_map(fn(_) { zlist.new() })
+  |> zlist.to_list
+  |> should.equal([])
 }
 
 pub fn iterate_test() {
@@ -59,6 +87,12 @@ pub fn iterate_test() {
   |> zlist.take(5)
   |> zlist.to_list
   |> should.equal([0, 1, 2, 3, 4])
+}
+
+pub fn each_test() {
+  zlist.new()
+  |> zlist.each(fn(_) { Nil })
+  |> should.equal(Nil)
 }
 
 pub fn reduce_test() {
@@ -124,6 +158,12 @@ pub fn drop_test() {
   |> zlist.to_list
   |> should.equal([1, 2, 3])
 
+  zlist.indices()
+  |> zlist.drop(0)
+  |> zlist.take(3)
+  |> zlist.to_list
+  |> should.equal([0, 1, 2])
+
   [1, 2, 3]
   |> zlist.of_list
   |> zlist.drop(10)
@@ -170,6 +210,12 @@ pub fn concat_test() {
   |> zlist.concat
   |> zlist.to_list
   |> should.equal([1, 2, 3, 4, 5, 6, 7, 8, 9])
+
+  [zlist.new(), zlist.range(1, 2, 1), zlist.new()]
+  |> zlist.of_list
+  |> zlist.concat
+  |> zlist.to_list
+  |> should.equal([1, 2])
 }
 
 pub fn split_1_test() {
@@ -206,6 +252,17 @@ pub fn split_4_test() {
     |> zlist.split(4)
   let ls_b = zlist.to_list(zls_b)
   should.equal(#(ls_a, ls_b), #([], []))
+}
+
+pub fn split_0_infinite_test() {
+  let #(ls_a, zls_b) =
+    zlist.indices()
+    |> zlist.split(0)
+  should.equal(ls_a, [])
+  zls_b
+  |> zlist.take(3)
+  |> zlist.to_list
+  |> should.equal([0, 1, 2])
 }
 
 pub fn split_while_1_test() {
@@ -266,6 +323,14 @@ pub fn zip_3_test() {
   zlist.zip(left, right)
   |> zlist.to_list
   |> should.equal([#(1, "foo"), #(2, "bar"), #(3, "baz")])
+
+  zlist.zip(zlist.new(), right)
+  |> zlist.to_list
+  |> should.equal([])
+
+  zlist.zip(left, zlist.new())
+  |> zlist.to_list
+  |> should.equal([])
 }
 
 pub fn dedup_test() {
@@ -403,6 +468,16 @@ pub fn all_test() {
   |> zlist.all(int.is_even)
   |> should.equal(False)
 
+  [1, 3, 2]
+  |> zlist.of_list
+  |> zlist.all(int.is_even)
+  |> should.equal(False)
+
+  [1, 3]
+  |> zlist.of_list
+  |> zlist.all(int.is_even)
+  |> should.equal(False)
+
   []
   |> zlist.of_list
   |> zlist.all(fn(x) { x > 0 })
@@ -416,6 +491,10 @@ pub fn all_test() {
   [1]
   |> zlist.of_list
   |> zlist.all(fn(x) { x < 0 })
+  |> should.equal(False)
+
+  zlist.indices()
+  |> zlist.all(fn(x) { x < 5 })
   |> should.equal(False)
 }
 
@@ -444,6 +523,10 @@ pub fn any_test() {
   |> zlist.of_list
   |> zlist.any(fn(x) { x < 0 })
   |> should.equal(False)
+
+  zlist.indices()
+  |> zlist.any(fn(x) { x == 5 })
+  |> should.equal(True)
 }
 
 pub fn fetch_test() {
@@ -466,6 +549,19 @@ pub fn fetch_test() {
   |> zlist.of_list
   |> zlist.fetch(0)
   |> should.equal(Error(Nil))
+
+  [2, 4, 6]
+  |> zlist.of_list
+  |> zlist.fetch(-1)
+  |> should.equal(Error(Nil))
+
+  zlist.indices()
+  |> zlist.fetch(-1)
+  |> should.equal(Error(Nil))
+
+  zlist.indices()
+  |> zlist.fetch(0)
+  |> should.equal(Ok(0))
 }
 
 pub fn find_test() {
@@ -531,6 +627,11 @@ pub fn slice_test() {
   |> zlist.slice(5, 100)
   |> zlist.to_list
   |> should.equal([6, 7, 8, 9, 10])
+
+  zlist.indices()
+  |> zlist.slice(0, 3)
+  |> zlist.to_list
+  |> should.equal([0, 1, 2])
 
   zlist.range(1, 10, 1)
   |> zlist.slice(5, 0)

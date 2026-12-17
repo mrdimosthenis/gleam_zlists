@@ -15,7 +15,7 @@ pub fn recurrent_2(x: t, y: fn(t) -> t) -> ZList(t)
 @external(erlang, "zlists", "recurrent")
 pub fn recurrent_3(x: t, y: t1, z: fn(t, t1) -> #(t, t1)) -> ZList(t)
 
-@external(erlang, "zlists", "foreach")
+@external(erlang, "gleam_zlists_native", "foreach")
 pub fn foreach(x: fn(t) -> any, y: ZList(t)) -> Nil
 
 @external(erlang, "zlists", "foldl")
@@ -75,5 +75,5 @@ pub fn unique_2(x: fn(t, t) -> Bool, y: ZList(t)) -> ZList(t)
 @external(erlang, "zlists", "count")
 pub fn count(x: ZList(t)) -> Int
 
-@external(erlang, "zlists", "print")
+@external(erlang, "gleam_zlists_native", "print")
 pub fn print(x: ZList(t)) -> Nil
