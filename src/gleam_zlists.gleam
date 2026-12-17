@@ -827,11 +827,6 @@ pub fn to_yielder(zlist: ZList(t)) -> Yielder(t) {
   yielder.unfold(zlist, yield)
 }
 
-@deprecated("Use `to_yielder` instead.")
-pub fn to_iterator(zlist: ZList(t)) -> Yielder(t) {
-  to_yielder(zlist)
-}
-
 fn recurrent(
   x0: t,
   s0: t1,
@@ -877,9 +872,4 @@ pub fn of_yielder(ys: Yielder(t)) -> ZList(t) {
     Done -> new()
     Next(e, es) -> recurrent(e, es, rec_fun)
   }
-}
-
-@deprecated("Use `of_yielder` instead.")
-pub fn of_iterator(ys: Yielder(t)) -> ZList(t) {
-  of_yielder(ys)
 }
